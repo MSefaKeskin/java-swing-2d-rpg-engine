@@ -1,20 +1,12 @@
 import javax.swing.*;
-import java.awt.*;
-import java.awt.image.BufferedImage;
 
 public class SpriteObject {
     private Sprite sprite;
-    private JLabel label;
-    private double size;
-    private int width;
-    private int height;
     private int x;
     private int y;
 
     public SpriteObject(String path, int x, int y, double size) {
-        this.size = size;
-        label = new JLabel();
-        setSprite(new Sprite(path));
+        setSprite(new Sprite(path, size));
         setCoordinates(x, y);
     }
 
@@ -30,36 +22,37 @@ public class SpriteObject {
         this(path, 1.0);
     }
 
-
     public void setSprite(Sprite sprite) {
+        if (sprite == null) {
+            return;
+        }
+        if (this.sprite != null) {
+            JLabel existingLabel = this.sprite.getLabel();
+            sprite.setScale(this.sprite.getSize());
+            existingLabel.setIcon(sprite.getLabel().getIcon());
+            sprite.setLabel(existingLabel);
+        }
         this.sprite = sprite;
-        setScale(size);
+        this.sprite.setBounds(x, y);
     }
 
     public void setScale(double size) {
-        this.size = size;
-        this.width = Math.max(1, (int) Math.round(sprite.getImage().getWidth() * size));
-        this.height = Math.max(1, (int) Math.round(sprite.getImage().getHeight() * size));
-
-        BufferedImage scaled = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g2d = scaled.createGraphics();
-        // Using Nearest Neighbor to keep the sprites looking sharp and pixelated.
-        g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-        g2d.drawImage(sprite.getImage(), 0, 0, width, height, null);
-        g2d.dispose();
-
-        label.setIcon(new ImageIcon(scaled));
-        label.setBounds(x, y, width, height);
+        sprite.setScale(size);
+        sprite.setBounds(x, y);
     }
 
     public void setCoordinates(int x, int y) {
         this.x = x;
         this.y = y;
-        label.setBounds(x, y, width, height);
+        sprite.setBounds(x, y);
+    }
+
+    public void playAnimation(Animation animation) {
+        setSprite(animation.iterateAnimation());
     }
 
     public JLabel getLabel() {
-        return label;
+        return sprite.getLabel();
     }
 
     public int getX() {
