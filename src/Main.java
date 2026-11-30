@@ -11,6 +11,10 @@ public class Main {
         gameWindow.add(mainChara.getLabel());
         gameWindow.checkKeyboardInput();
 
+        SpriteObject background = new SpriteObject("assets/ruins1.png", 2);
+        gameWindow.add(background.getLabel());
+        gameWindow.repaint();
+
         Sprite[] leftWalkSprites = new Sprite[2];
         leftWalkSprites[0] = new Sprite("assets/mainChara/left1.png");
         leftWalkSprites[1] = new Sprite("assets/mainChara/left2.png");
@@ -37,24 +41,71 @@ public class Main {
         Animation downWalkAnimation = new Animation(downWalkSprites, 8);
 
 
+        enum Direction { LEFT, RIGHT, UP, DOWN }
+        final Direction[] playerDirection = { Direction.DOWN };
+        final boolean[] walking = { false };
+
         Timer movementLoop = new Timer(33, e -> {
+            if (!gameWindow.isLeftKeyPressed() && playerDirection[0] == Direction.LEFT
+            || !gameWindow.isRightKeyPressed() && playerDirection[0] == Direction.RIGHT
+            || !gameWindow.isUpKeyPressed() && playerDirection[0] == Direction.UP
+            || !gameWindow.isDownKeyPressed() && playerDirection[0] == Direction.DOWN) {
+                 walking[0] = false;
+            }
+
+            if (!walking[0]) {
+                if (gameWindow.isLeftKeyPressed()) {
+                    playerDirection[0] = Direction.LEFT;
+                    walking[0] = true;
+                } else if (gameWindow.isRightKeyPressed()) {
+                    playerDirection[0] = Direction.RIGHT;
+                    walking[0] = true;
+                } else if (gameWindow.isUpKeyPressed()) {
+                    playerDirection[0] = Direction.UP;
+                    walking[0] = true;
+                } else if (gameWindow.isDownKeyPressed()) {
+                    playerDirection[0] = Direction.DOWN;
+                    walking[0] = true;
+                }
+            }
+
+            if (walking[0]) {
+                switch (playerDirection[0]) {
+                    case LEFT -> mainChara.playAnimation(leftWalkAnimation);
+                    case RIGHT -> mainChara.playAnimation(rightWalkAnimation);
+                    case UP -> mainChara.playAnimation(upWalkAnimation);
+                    case DOWN -> mainChara.playAnimation(downWalkAnimation);
+                }
+            } else {
+                switch (playerDirection[0]) {
+                    case LEFT -> mainChara.setSprite(new Sprite("assets/mainChara/left1.png"));
+                    case RIGHT -> mainChara.setSprite(new Sprite("assets/mainChara/right1.png"));
+                    case UP -> mainChara.setSprite(new Sprite("assets/mainChara/up1.png"));
+                    case DOWN -> mainChara.setSprite(new Sprite("assets/mainChara/down1.png"));
+                }
+            }
+
+
             if (gameWindow.isLeftKeyPressed()) {
                 mainChara.setCoordinates(mainChara.getX() - 5, mainChara.getY());
-                mainChara.playAnimation(leftWalkAnimation);
             } else if (gameWindow.isRightKeyPressed()) {
                 mainChara.setCoordinates(mainChara.getX() + 5, mainChara.getY());
-                mainChara.playAnimation(rightWalkAnimation);
+
             }
+
             if (gameWindow.isUpKeyPressed()) {
                 mainChara.setCoordinates(mainChara.getX(), mainChara.getY() - 5);
-                mainChara.playAnimation(upWalkAnimation);
+
             } else if (gameWindow.isDownKeyPressed()) {
                 mainChara.setCoordinates(mainChara.getX(), mainChara.getY() + 5);
-                mainChara.playAnimation(downWalkAnimation);
+
             }
-            Toolkit.getDefaultToolkit().sync();
+            // Toolkit.getDefaultToolkit().sync();
         });
+
+
         movementLoop.start();
+        System.out.println("test");
 //        while (true) {
 //            Scanner sc = new Scanner(System.in);
 //            System.out.print("Enter in the x coordinate: ");
