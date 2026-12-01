@@ -47,6 +47,14 @@ public class SpriteObject {
         sprite.setBounds(x, y);
     }
 
+    public void setX(int x) {
+        setCoordinates(x, y);
+    }
+
+    public void setY(int y) {
+        setCoordinates(x, y);
+    }
+
     public void playAnimation(Animation animation) {
         setSprite(animation.iterateAnimation());
     }

@@ -11,9 +11,11 @@ public class Main {
         gameWindow.add(mainChara.getLabel());
         gameWindow.checkKeyboardInput();
 
-        SpriteObject background = new SpriteObject("assets/ruins1.png", 2);
+        BackgroundObject background = new BackgroundObject("assets/ruins1.png", 2);
         gameWindow.add(background.getLabel());
         gameWindow.repaint();
+
+        CameraBorders cameraBorder = new CameraBorders(0,0, 720, 40);
 
         Sprite[] leftWalkSprites = new Sprite[2];
         leftWalkSprites[0] = new Sprite("assets/mainChara/left1.png");
@@ -41,29 +43,46 @@ public class Main {
         Animation downWalkAnimation = new Animation(downWalkSprites, 8);
 
 
-        enum Direction { LEFT, RIGHT, UP, DOWN }
+        enum Direction {
+            LEFT, RIGHT, UP, DOWN
+        }
         final Direction[] playerDirection = { Direction.DOWN };
         final boolean[] walking = { false };
+        final int[] playerPosition = { 300, 195 };
 
         Timer movementLoop = new Timer(33, e -> {
-            if (!gameWindow.isLeftKeyPressed() && playerDirection[0] == Direction.LEFT
-            || !gameWindow.isRightKeyPressed() && playerDirection[0] == Direction.RIGHT
-            || !gameWindow.isUpKeyPressed() && playerDirection[0] == Direction.UP
-            || !gameWindow.isDownKeyPressed() && playerDirection[0] == Direction.DOWN) {
-                 walking[0] = false;
+            boolean walkLeft = false;
+            boolean walkRight = false;
+            boolean walkUp = false;
+            boolean walkDown = false;
+
+            if (gameWindow.isLeftKeyPressed())
+                walkLeft = true;
+            else if (gameWindow.isRightKeyPressed())
+                walkRight = true;
+            if (gameWindow.isUpKeyPressed())
+                walkUp = true;
+            else if (gameWindow.isDownKeyPressed())
+                walkDown = true;
+
+            if (!walkLeft && playerDirection[0] == Direction.LEFT
+                    || !walkRight && playerDirection[0] == Direction.RIGHT
+                    || !walkUp && playerDirection[0] == Direction.UP
+                    || !walkDown && playerDirection[0] == Direction.DOWN) {
+                walking[0] = false;
             }
 
             if (!walking[0]) {
-                if (gameWindow.isLeftKeyPressed()) {
+                if (walkLeft) {
                     playerDirection[0] = Direction.LEFT;
                     walking[0] = true;
-                } else if (gameWindow.isRightKeyPressed()) {
+                } else if (walkRight) {
                     playerDirection[0] = Direction.RIGHT;
                     walking[0] = true;
-                } else if (gameWindow.isUpKeyPressed()) {
+                } else if (walkUp) {
                     playerDirection[0] = Direction.UP;
                     walking[0] = true;
-                } else if (gameWindow.isDownKeyPressed()) {
+                } else if (walkDown) {
                     playerDirection[0] = Direction.DOWN;
                     walking[0] = true;
                 }
@@ -78,28 +97,47 @@ public class Main {
                 }
             } else {
                 switch (playerDirection[0]) {
-                    case LEFT -> mainChara.setSprite(new Sprite("assets/mainChara/left1.png"));
-                    case RIGHT -> mainChara.setSprite(new Sprite("assets/mainChara/right1.png"));
-                    case UP -> mainChara.setSprite(new Sprite("assets/mainChara/up1.png"));
-                    case DOWN -> mainChara.setSprite(new Sprite("assets/mainChara/down1.png"));
+                    case LEFT -> mainChara.setSprite(leftWalkSprites[0]);
+                    case RIGHT -> mainChara.setSprite(rightWalkSprites[0]);
+                    case UP -> mainChara.setSprite(upWalkSprites[0]);
+                    case DOWN -> mainChara.setSprite(downWalkSprites[0]);
                 }
             }
+            
+            if (walkLeft) {
+                playerPosition[0] -= 5;
+            } else if (walkRight) {
+                playerPosition[0] += 5;
 
+            }
 
-            if (gameWindow.isLeftKeyPressed()) {
-                mainChara.setCoordinates(mainChara.getX() - 5, mainChara.getY());
-            } else if (gameWindow.isRightKeyPressed()) {
-                mainChara.setCoordinates(mainChara.getX() + 5, mainChara.getY());
+            if (walkUp) {
+                playerPosition[1] -= 5;
+            } else if (walkDown) {
+                playerPosition[1] += 5;
 
             }
 
-            if (gameWindow.isUpKeyPressed()) {
-                mainChara.setCoordinates(mainChara.getX(), mainChara.getY() - 5);
+//            int cameraX;
+//            if (playerPosition[0] - cameraBorder.x1 < 300)
+//                mainChara.setX(playerPosition[0]);
+//            if (playerPosition[0] - cameraBorder.x1 < 300)
+//                mainChara.setX(playerPosition[0]);
+//            else if (cameraBorder.x2 - playerPosition[0] > 300)
+//                mainChara.setX(300);
+//            else
+//                mainChara.setX(playerPosition[0] - cameraBorder.x2 + 600);
+//
+//            if (playerPosition[1] - cameraBorder.y1 < 195)
+//                mainChara.setY(playerPosition[1]);
+//            else if (cameraBorder.y2 - playerPosition[1] > 195)
+//                mainChara.setY(195);
+//            else
+//                mainChara.setY(playerPosition[1] - cameraBorder.y2 + 390);
 
-            } else if (gameWindow.isDownKeyPressed()) {
-                mainChara.setCoordinates(mainChara.getX(), mainChara.getY() + 5);
+            mainChara.setCoordinates(playerPosition[0], playerPosition[1]);
 
-            }
+            // background.updatePosition(playerPosition[0], playerPosition[1], );
             // Toolkit.getDefaultToolkit().sync();
         });
 
