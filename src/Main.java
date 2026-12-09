@@ -42,6 +42,9 @@ public class Main {
         Animation upWalkAnimation = new Animation(upWalkSprites, 8);
         Animation downWalkAnimation = new Animation(downWalkSprites, 8);
 
+        Collusion[] collusions = new Collusion[1];
+        collusions[0] = new Collusion(120, 60, 480, 100);
+        CollusionChecker collusionChecker = new CollusionChecker(collusions);
 
         enum Direction {
             LEFT, RIGHT, UP, DOWN
@@ -56,13 +59,13 @@ public class Main {
             boolean walkUp = false;
             boolean walkDown = false;
 
-            if (gameWindow.isLeftKeyPressed())
+            if (gameWindow.isLeftKeyPressed() && !collusionChecker.collidesWith(playerPosition[0] - 5, playerPosition[1]))
                 walkLeft = true;
-            else if (gameWindow.isRightKeyPressed())
+            else if (gameWindow.isRightKeyPressed() && !collusionChecker.collidesWith(playerPosition[0] + 5, playerPosition[1]))
                 walkRight = true;
-            if (gameWindow.isUpKeyPressed())
+            if (gameWindow.isUpKeyPressed() && !collusionChecker.collidesWith(playerPosition[0], playerPosition[1] - 5))
                 walkUp = true;
-            else if (gameWindow.isDownKeyPressed())
+            else if (gameWindow.isDownKeyPressed() && !collusionChecker.collidesWith(playerPosition[0],playerPosition[1] + 5))
                 walkDown = true;
 
             if (!walkLeft && playerDirection[0] == Direction.LEFT
@@ -133,21 +136,21 @@ public class Main {
 //                mainChara.setY(195);
 //            else
 //                mainChara.setY(playerPosition[1] - cameraBorder.y2 + 390);
-            int cameraX = 20;
-            if (playerPosition[0] - cameraBorder.x1 + 20 < 0) {
+            int cameraX = -300;
+            if (playerPosition[0] - cameraBorder.x1 - 300 < 0) {
                 cameraX = cameraBorder.x1 - playerPosition[0];
-            } else if (playerPosition[0] - cameraBorder.x2 + 20 > 0) {
+            } else if (playerPosition[0] - cameraBorder.x2 - 300 > 0) {
                 cameraX =  cameraBorder.x2 - playerPosition[0];
             }
 
-            int cameraY = 30;
-            if (playerPosition[1] - cameraBorder.y1 + 30 < 0) {
+            int cameraY = -210;
+            if (playerPosition[1] - cameraBorder.y1 - 210 < 0) {
                 cameraY = cameraBorder.y1 - playerPosition[1];
-            } else if (playerPosition[1] - cameraBorder.y2 + 30 > 0) {
+            } else if (playerPosition[1] - cameraBorder.y2 - 210 > 0) {
                 cameraY =  cameraBorder.y2 - playerPosition[1];
             }
 
-            mainChara.setCoordinates(320 - cameraX, 240 - cameraY);
+            mainChara.setCoordinates(-cameraX, -cameraY);
 
             background.updatePosition(playerPosition[0], playerPosition[1], cameraX, cameraY);
 
