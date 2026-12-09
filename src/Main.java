@@ -15,7 +15,7 @@ public class Main {
         gameWindow.add(background.getLabel());
         gameWindow.repaint();
 
-        CameraBorders cameraBorder = new CameraBorders(0,0, 720, 40);
+        CameraBorders cameraBorder = new CameraBorders(0,0, 720, 80);
 
         Sprite[] leftWalkSprites = new Sprite[2];
         leftWalkSprites[0] = new Sprite("assets/mainChara/left1.png");
@@ -103,7 +103,7 @@ public class Main {
                     case DOWN -> mainChara.setSprite(downWalkSprites[0]);
                 }
             }
-            
+
             if (walkLeft) {
                 playerPosition[0] -= 5;
             } else if (walkRight) {
@@ -118,7 +118,6 @@ public class Main {
 
             }
 
-//            int cameraX;
 //            if (playerPosition[0] - cameraBorder.x1 < 300)
 //                mainChara.setX(playerPosition[0]);
 //            if (playerPosition[0] - cameraBorder.x1 < 300)
@@ -134,8 +133,23 @@ public class Main {
 //                mainChara.setY(195);
 //            else
 //                mainChara.setY(playerPosition[1] - cameraBorder.y2 + 390);
+            int cameraX = 20;
+            if (playerPosition[0] - cameraBorder.x1 + 20 < 0) {
+                cameraX = cameraBorder.x1 - playerPosition[0];
+            } else if (playerPosition[0] - cameraBorder.x2 + 20 > 0) {
+                cameraX =  cameraBorder.x2 - playerPosition[0];
+            }
 
-            mainChara.setCoordinates(playerPosition[0], playerPosition[1]);
+            int cameraY = 30;
+            if (playerPosition[1] - cameraBorder.y1 + 30 < 0) {
+                cameraY = cameraBorder.y1 - playerPosition[1];
+            } else if (playerPosition[1] - cameraBorder.y2 + 30 > 0) {
+                cameraY =  cameraBorder.y2 - playerPosition[1];
+            }
+
+            mainChara.setCoordinates(320 - cameraX, 240 - cameraY);
+
+            background.updatePosition(playerPosition[0], playerPosition[1], cameraX, cameraY);
 
             // background.updatePosition(playerPosition[0], playerPosition[1], );
             // Toolkit.getDefaultToolkit().sync();
