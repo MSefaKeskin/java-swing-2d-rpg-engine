@@ -1,7 +1,12 @@
-import java.awt.*;
 import javax.swing.*;
 
 public class Main {
+    public static boolean collisionCheck(Hitbox[] collisions, Hitbox hitbox) {
+        for (Hitbox i : collisions)
+            if (i.collidesWith(hitbox))
+                return true;
+        return false;
+    }
 
     public static void main(String[] args) {
         GameWindow gameWindow = new GameWindow();
@@ -42,9 +47,10 @@ public class Main {
         Animation upWalkAnimation = new Animation(upWalkSprites, 8);
         Animation downWalkAnimation = new Animation(downWalkSprites, 8);
 
-        Collusion[] collusions = new Collusion[1];
-        collusions[0] = new Collusion(120, 60, 480, 100);
-        CollusionChecker collusionChecker = new CollusionChecker(collusions);
+        Hitbox[] collisions = new Hitbox[1];
+        collisions[0] = new Hitbox(120, 100, 360, 40);
+
+        Hitbox playerHitbox = new Hitbox(5, 55,30,5);
 
         enum Direction {
             LEFT, RIGHT, UP, DOWN
@@ -54,19 +60,48 @@ public class Main {
         final int[] playerPosition = { 300, 195 };
 
         Timer movementLoop = new Timer(33, e -> {
+            playerHitbox.setCoordinates(playerPosition[0] + 5, playerPosition[1] + 55);
             boolean walkLeft = false;
             boolean walkRight = false;
             boolean walkUp = false;
             boolean walkDown = false;
 
-            if (gameWindow.isLeftKeyPressed() && !collusionChecker.collidesWith(playerPosition[0] - 5, playerPosition[1]))
-                walkLeft = true;
-            else if (gameWindow.isRightKeyPressed() && !collusionChecker.collidesWith(playerPosition[0] + 5, playerPosition[1]))
-                walkRight = true;
-            if (gameWindow.isUpKeyPressed() && !collusionChecker.collidesWith(playerPosition[0], playerPosition[1] - 5))
-                walkUp = true;
-            else if (gameWindow.isDownKeyPressed() && !collusionChecker.collidesWith(playerPosition[0],playerPosition[1] + 5))
-                walkDown = true;
+            if (gameWindow.isLeftKeyPressed()) {
+                playerHitbox.changeX(-5);
+                if (collisionCheck(collisions, playerHitbox))
+                    playerHitbox.changeX(5);
+                else
+                    walkLeft = true;
+            }
+            else if (gameWindow.isRightKeyPressed()) {
+                playerHitbox.changeX(5);
+                if (collisionCheck(collisions, playerHitbox))
+                    playerHitbox.changeX(-5);
+                else
+                    walkRight = true;
+            }
+            if (gameWindow.isUpKeyPressed()) {
+                playerHitbox.changeY(-5);
+                if (collisionCheck(collisions, playerHitbox)) {
+                    playerHitbox.changeY(5);
+                    if (gameWindow.isDownKeyPressed()) {
+                        playerHitbox.changeY(5);
+                        if (collisionCheck(collisions, playerHitbox))
+                            playerHitbox.changeY(-5);
+                        else
+                            walkDown = true;
+                    }
+                }
+                else
+                    walkUp = true;
+            }
+            else if (gameWindow.isDownKeyPressed()) {
+                playerHitbox.changeY(5);
+                if (collisionCheck(collisions, playerHitbox))
+                    playerHitbox.changeY(-5);
+                else
+                    walkDown = true;
+            }
 
             if (!walkLeft && playerDirection[0] == Direction.LEFT
                     || !walkRight && playerDirection[0] == Direction.RIGHT
@@ -99,12 +134,22 @@ public class Main {
                     case DOWN -> mainChara.playAnimation(downWalkAnimation);
                 }
             } else {
+                if (gameWindow.isLeftKeyPressed())
+                    playerDirection[0] = Direction.LEFT;
+                else if (gameWindow.isRightKeyPressed())
+                    playerDirection[0] = Direction.RIGHT;
+                else if (gameWindow.isUpKeyPressed())
+                    playerDirection[0] = Direction.UP;
+                else if (gameWindow.isDownKeyPressed())
+                    playerDirection[0] = Direction.DOWN;
+
                 switch (playerDirection[0]) {
                     case LEFT -> mainChara.setSprite(leftWalkSprites[0]);
                     case RIGHT -> mainChara.setSprite(rightWalkSprites[0]);
                     case UP -> mainChara.setSprite(upWalkSprites[0]);
                     case DOWN -> mainChara.setSprite(downWalkSprites[0]);
                 }
+
             }
 
             if (walkLeft) {
@@ -121,21 +166,6 @@ public class Main {
 
             }
 
-//            if (playerPosition[0] - cameraBorder.x1 < 300)
-//                mainChara.setX(playerPosition[0]);
-//            if (playerPosition[0] - cameraBorder.x1 < 300)
-//                mainChara.setX(playerPosition[0]);
-//            else if (cameraBorder.x2 - playerPosition[0] > 300)
-//                mainChara.setX(300);
-//            else
-//                mainChara.setX(playerPosition[0] - cameraBorder.x2 + 600);
-//
-//            if (playerPosition[1] - cameraBorder.y1 < 195)
-//                mainChara.setY(playerPosition[1]);
-//            else if (cameraBorder.y2 - playerPosition[1] > 195)
-//                mainChara.setY(195);
-//            else
-//                mainChara.setY(playerPosition[1] - cameraBorder.y2 + 390);
             int cameraX = -300;
             if (playerPosition[0] - cameraBorder.x1 - 300 < 0) {
                 cameraX = cameraBorder.x1 - playerPosition[0];
@@ -154,7 +184,6 @@ public class Main {
 
             background.updatePosition(playerPosition[0], playerPosition[1], cameraX, cameraY);
 
-            // background.updatePosition(playerPosition[0], playerPosition[1], );
             // Toolkit.getDefaultToolkit().sync();
         });
 
