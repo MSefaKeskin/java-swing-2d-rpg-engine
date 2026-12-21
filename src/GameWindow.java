@@ -24,6 +24,7 @@ public class GameWindow extends JFrame {
     private volatile boolean cancelKeyPressed = false;
     private volatile boolean menuKeyPressed = false;
     private volatile boolean escapeKeyPressed = false;
+    private final FadeOverlay fadeOverlay;
 
     public GameWindow() {
         requestFocusInWindow();
@@ -34,9 +35,44 @@ public class GameWindow extends JFrame {
         setSize(640,480);
         setLocation(screenSize.width / 2 - 320, screenSize.height / 2 - 240);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        fadeOverlay = new FadeOverlay();
+        setGlassPane(fadeOverlay);
+
         setVisible(true);
         setFocusable(true);
         // checkKeyboardInput();
+    }
+
+    public void setFadeAlpha(float alpha) {
+        fadeOverlay.setAlpha(alpha);
+    }
+
+    private static class FadeOverlay extends JComponent {
+        private float alpha = 0f;
+
+        FadeOverlay() {
+            setOpaque(false);
+            setFocusable(false);
+            setVisible(false);
+        }
+
+        void setAlpha(float alpha) {
+            this.alpha = Math.max(0f, Math.min(1f, alpha));
+            setVisible(this.alpha > 0f);
+            repaint();
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            if (alpha <= 0f) {
+                return;
+            }
+            Graphics2D g2d = (Graphics2D) g.create();
+            g2d.setColor(new Color(0, 0, 0, Math.round(alpha * 255)));
+            g2d.fillRect(0, 0, getWidth(), getHeight());
+            g2d.dispose();
+        }
     }
 
     public void checkKeyboardInput() {
