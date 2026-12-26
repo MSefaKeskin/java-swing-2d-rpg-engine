@@ -101,12 +101,16 @@ INSERT INTO animation_frames (animation_id, frame_order, image_path) VALUES
 -- Rooms
 INSERT INTO rooms (id, is_starting_room, player_start_x, player_start_y, cam_x1, cam_y1, cam_x2, cam_y2) VALUES
     ('ruins1', 1, 300, 195, 0, 0, 720, 80),
-    ('ruins2', 0, 300, 195, 0, 0, 724, 1380);
+    ('ruins2', 0, 300, 195, 0, 0, 0, 160),
+    ('ruins3', 0, 300, 195, 0, 0, 0, 440),
+    ('end', 0, 9999, 9999, 0, 0, 0, 0);
 
 -- Room backgrounds
 INSERT INTO room_backgrounds (room_id, image_path, pos_x, pos_y, scale, layer_order) VALUES
-    ('ruins1', 'assets/ruins1.png', 0, 0, 2.0, 0),
-    ('ruins2', 'assets/ruins2.png', 0, 0, 2.0, 0);
+    ('ruins1', 'assets/ruins/ruins1.png', 0, 0, 2.0, 0),
+    ('ruins2', 'assets/ruins/ruins2.png', 0, 0, 2.0, 0),
+    ('ruins3', 'assets/ruins/ruins3.png', 0, 0, 2.0, 0),
+    ('end', 'assets/ruins/end-screen.png', 0, 0, 1.0, 0);
 
 -- Room collisions
 INSERT INTO room_collisions (room_id, x, y, width, height) VALUES
@@ -123,8 +127,29 @@ INSERT INTO room_collisions (room_id, x, y, width, height) VALUES
     ('ruins1', 440, 440, 80, 40),
     ('ruins1', 480, 400, 880, 40),
     ('ruins1', 1280, 280, 80, 40),
-    ('ruins1', 1320, 320, 40, 80);
+    ('ruins1', 1320, 320, 40, 80),
+    ('ruins2', 0, 100, 280, 80),
+    ('ruins2', 360, 100, 280, 80),
+    ('ruins2', 0, 620, 280, 80),
+    ('ruins2', 360, 620, 280, 80),
+    ('ruins2', 0, 0, 80, 640),
+    ('ruins2', 560, 0, 80, 640),
+    ('ruins3', 0, 360, 120, 560),
+    ('ruins3', 520, 360, 120, 560),
+    ('ruins3', 0, 0, 80, 360),
+    ('ruins3', 560, 0, 80, 360),
+    ('ruins3', 0, 120, 300, 80),
+    ('ruins3', 340, 120, 300, 80),
+    ('ruins3', 200, 240, 40, 100),
+    ('ruins3', 400, 240, 40, 100),
+    ('ruins3', 240, 240, 160, 40),
+    ('ruins3', 120, 800, 160, 120),
+    ('ruins3', 360, 800, 160, 120);
 
 -- Room transitions
 INSERT INTO room_transitions (from_room_id, to_room_id, x, y, width, height, transfer_x, transfer_y) VALUES
-    ('ruins1', 'ruins2', 1200, 240, 80, 40, 300, 195);
+    ('ruins1', 'ruins2', 1200, 240, 80, 40, 300, 550),
+    ('ruins2', 'ruins3', 280, 100, 80, 40, 300, 800),
+    ('ruins2', 'ruins1', 280, 660, 80, 40, 1200, 320),
+    ('ruins3', 'ruins2', 260, 900, 80, 40, 300, 140),
+    ('ruins3', 'end', 260, 120, 80, 40, 9999, 9999);

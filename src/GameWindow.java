@@ -1,5 +1,7 @@
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 
@@ -25,27 +27,63 @@ public class GameWindow extends JFrame {
     private volatile boolean menuKeyPressed = false;
     private volatile boolean escapeKeyPressed = false;
     private final FadeOverlay fadeOverlay;
+    private final ViewportPanel viewportPanel;
+    private Runnable onResize;
 
     public GameWindow() {
-        requestFocusInWindow();
+        viewportPanel = new ViewportPanel();
+        viewportPanel.setLayout(null);
+        viewportPanel.setPreferredSize(new Dimension(Sprite.BASE_WIDTH, Sprite.BASE_HEIGHT));
+        viewportPanel.setBackground(Color.BLACK);
+        viewportPanel.setOpaque(true);
+        viewportPanel.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                Sprite.updateViewport(viewportPanel.getWidth(), viewportPanel.getHeight());
+                if (onResize != null) {
+                    onResize.run();
+                }
+                viewportPanel.repaint();
+            }
+        });
+        setContentPane(viewportPanel);
 
-        Toolkit kit = Toolkit.getDefaultToolkit();
-        Dimension screenSize = kit.getScreenSize();
-
-        setSize(640,480);
-        setLocation(screenSize.width / 2 - 320, screenSize.height / 2 - 240);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         fadeOverlay = new FadeOverlay();
         setGlassPane(fadeOverlay);
 
-        setVisible(true);
+        pack();
+        Sprite.updateViewport(viewportPanel.getWidth(), viewportPanel.getHeight());
+        setLocationRelativeTo(null);
         setFocusable(true);
+        setVisible(true);
+        requestFocusInWindow();
         // checkKeyboardInput();
+    }
+
+    public void setOnResize(Runnable onResize) {
+        this.onResize = onResize;
     }
 
     public void setFadeAlpha(float alpha) {
         fadeOverlay.setAlpha(alpha);
+    }
+
+    private static class ViewportPanel extends JPanel {
+        @Override
+        protected void paintChildren(Graphics g) {
+            int renderedW = Sprite.getRenderedWidth();
+            int renderedH = Sprite.getRenderedHeight();
+            if (renderedW <= 0 || renderedH <= 0) {
+                return;
+            }
+            Graphics2D g2d = (Graphics2D) g.create();
+            // Clip scrolling sprites/backgrounds to the centered 4:3 viewport so they never bleed into black bars.
+            g2d.clipRect(Sprite.getViewportOffsetX(), Sprite.getViewportOffsetY(), renderedW, renderedH);
+            super.paintChildren(g2d);
+            g2d.dispose();
+        }
     }
 
     private static class FadeOverlay extends JComponent {

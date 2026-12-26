@@ -8,7 +8,7 @@ public class Main {
     private static final int FRAME_DELAY_MS = 1000 / TARGET_FPS; // 33ms (~30 FPS)
 
     private static final String PLAYER_ENTITY_ID = "mainChara";
-    private static final int MOVE_SPEED = 5;
+    private static final int MOVE_SPEED = 6;
     private static final float FADE_SPEED = 0.1f;
 
     private static final int CAMERA_CENTER_X = 300;
@@ -78,11 +78,19 @@ public class Main {
         );
 
         loadRoom(startingRoom, startingRoom.getPlayerStartX(), startingRoom.getPlayerStartY());
+        gameWindow.setOnResize(this::handleResize);
 
         // Swing Timer runs on the Event Dispatch Thread, making it safe for updating Swing components.
         Timer gameLoop = new Timer(FRAME_DELAY_MS, e -> gameTick());
         gameLoop.setCoalesce(true);
         gameLoop.start();
+    }
+
+    private void handleResize() {
+        if (currentRoom != null) {
+            updateCamera();
+        }
+        gameWindow.repaint();
     }
 
     private void gameTick() {
